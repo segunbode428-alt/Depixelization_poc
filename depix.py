@@ -4,6 +4,7 @@ import argparse
 import logging
 logging.basicConfig(format="%(asctime)s - %(message)s", level=logging.INFO)
 
+from PIL import ImageEnhance
 
 from depixlib.helpers import (
     check_file,
@@ -77,6 +78,13 @@ def parse_args() -> argparse.Namespace:
         help="path to output image",
         default="output.png",
         metavar="PATH",
+    )
+    parser.add_argument(
+        "--brightness",
+        help="brightness enhancement factor (1.0 = no change, >1.0 = brighter)",
+        default=1.0,
+        type=float,
+        metavar="FACTOR",
     )
     return parser.parse_args()
 
@@ -172,6 +180,10 @@ def main() -> None:
     )
 
     # writeRandomMatchesToImage(pixelatedSubRectanges, rectangleMatches, searchImage, unpixelatedOutputImage)
+
+    if args.brightness != 1.0:
+        logging.info("Applying brightness enhancement factor: %s" % args.brightness)
+        unpixelatedOutputImage = ImageEnhance.Brightness(unpixelatedOutputImage).enhance(args.brightness)
 
     logging.info("Saving output image to: %s" % args.outputimage)
     unpixelatedOutputImage.save(args.outputimage)
